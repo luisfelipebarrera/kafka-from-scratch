@@ -1,0 +1,69 @@
+asyncapi: 3.0.0
+info:
+  title: User Events API
+  version: '1.0.0'
+  description: >
+    Async API for user events. This document describes the `UserCreatedEvent` event
+    published in Kafka when a new user is created.
+
+servers:
+  kafkaServer:
+    host: localhost:9092
+    protocol: kafka
+
+defaultContentType: application/avro
+
+channels:
+  userEventsChannel:
+    address: user.events
+    description: Topic with user events
+    messages:
+      UserCreatedEvent:
+        $ref: '#/components/messages/UserCreatedEventMessage'
+
+operations:
+  onUserCreated:
+    action: receive
+    channel:
+      $ref: '#/channels/userEventsChannel'
+    messages:
+      - $ref: '#/channels/userEventsChannel/messages/UserCreatedEvent'
+
+components:
+  messages:
+    UserCreatedEventMessage:
+      name: UserCreatedEvent
+      title: User Created Event
+      summary: A new user has been created.
+      contentType: application/avro
+      payload:
+        $ref: '#/components/schemas/UserCreatedEvent'
+
+  schemas:
+    UserCreatedEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        firstname:
+          type: string
+          examples:
+            - Bette
+        lastname:
+          type: string
+          examples:
+            - Davis
+        email:
+          type: string
+          examples:
+            - support@felipebarrera.dev
+        role:
+          type: string
+          examples:
+            - USER
+        timestamp:
+          type: string
+          examples:
+            - -1948345424

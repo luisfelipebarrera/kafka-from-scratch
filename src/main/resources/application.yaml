@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: kafka-from-scratch
+  threads:
+    virtual:
+      enabled: true
+
+app:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    topics:
+      user: users-created, users-validated
+    event-types:
+      - USER_CREATED
+      - USER_VALIDATED
+    schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
