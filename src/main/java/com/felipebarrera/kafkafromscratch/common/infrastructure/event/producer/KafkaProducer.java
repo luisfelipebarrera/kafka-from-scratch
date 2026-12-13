@@ -1,8 +1,6 @@
 package com.felipebarrera.kafkafromscratch.common.infrastructure.event.producer;
 
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-
 import org.apache.avro.generic.GenericRecord;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
