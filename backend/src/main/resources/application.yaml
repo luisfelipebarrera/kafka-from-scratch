@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: kafka-from-scratch
+  threads:
+    virtual:
+      enabled: true
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      init:
+        pull-model-strategy: never
+      chat:
+        options:
+          model: gemma4:e4b
+          temperature: 0.7
+
+app:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    topics:
+      user: users-created, users-validated
+    event-types:
+      - USER_CREATED
+      - USER_VALIDATED
+    schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
