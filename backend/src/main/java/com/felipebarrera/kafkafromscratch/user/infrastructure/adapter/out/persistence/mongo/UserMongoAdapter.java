@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
 @RequiredArgsConstructor
-public class UserAdapter implements UserRepositoryPort {
+public class UserMongoAdapter implements UserRepositoryPort {
 
     private final UserRepository userRepository;
 

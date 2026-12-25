@@ -24,7 +24,7 @@ class UserAdapterTest {
     private UserRepository userRepository;
 
     @InjectMocks
-    private UserAdapter userAdapter;
+    private UserMongoAdapter userAdapter;
 
     private User testUser;
     private UserDocument testUserDocument;

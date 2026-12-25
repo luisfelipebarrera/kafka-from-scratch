@@ -1,80 +1,29 @@
 
-# Kafka from Scratch
+# Kafka from Scratch 
 
-Architecture
 
-## Backend
+## Running project
 
-```
-com.felipebarrera.kafkafromscratch.chat
-├── domain
-│   ├── model
-│   │   ├── PromptRequest.java          <-- Pure models
-│   │   └── GeneratedToken.java
-│   └── port
-│       ├── in                          <-- INPUT PORTS (Interfaces)
-│       │   ├── SendPromptUseCase.java      (It calls the RestController)
-│       │   └── ProcessPromptUseCase.java   (He calls it Kafka’s Consumer)
-│       └── out                         <-- OUTPUT PORTS (Interfaces)
-│           ├── ChatEventPublisherPort.java (Implemented by Kafka)
-│           └── LlmStreamingPort.java       (It is implemented by Ollama/Spring AI)
-├── application
-│   └── service                         <-- USE CASE IMPLEMENTATION
-│       ├── SendPromptService.java
-│       └── ProcessPromptService.java
-└── infrastructure
-    ├── adapter
-    │   ├── in                          <-- INPUT ADAPTERS
-    │   │   ├── web/ChatRestController.java
-    │   │   ├── web/UserRestController.java
-    │   │   └── event/KafkaPromptConsumer.java
-    │   └── out                         <-- OUTPUT ADAPTERS
-    │       ├── event/KafkaChatEventPublisherAdapter.java
-    │       └── ai/OllamaStreamingAdapter.java
-    └── config
-        └── ChatBeanConfig.java         <-- Register application @Beans
+Infrastructure
+```bash
+docker compose up -d
+docker compose down
+docker compose down -v # remove volumes
 ```
 
-## Frontend
+Backend
+```bash
+mvn spring-boot:run
+```
 
-```   
-frontend                                            # Angular v22 Project 
-└── src/                     
-    ├── environments/
-    ├── environment.ts                              # apiUrl: 'http://localhost:8080/api'
-    │   └── environment.prod.ts
-    ├── app/
-    │   ├── core/                                   # Singleton services, models & interceptors
-    │   │   ├── models/
-    │   │   │   ├── user.model.ts                   # Interfaces UserProfile, AiModel
-    │   │   │   └── chat.model.ts                   # Interfaces ChatSession, ChatMessage
-    │   │   ├── services/
-    │   │   │   ├── session.store.ts                # Global states with Signals + localStorage
-    │   │   │   └── ai-api.service.ts               # HTTP y Streaming (SSE/Fetch) calls
-    │   │   └── guards/
-    │   │       └── session.guard.ts                # Redirect to /onboarding without user
-    │   │
-    │   ├── features/                               # Views and business components
-    │   │   ├── onboarding/
-    │   │   │   └── onboarding.component.ts         # Progressive form by mail
-    │   │   └── chat/
-    │   │       ├── chat-workspace.component.ts     # Main chat container
-    │   │       └── components/
-    │   │           ├── chat-sidebar.component.ts   # Chat history (MongoDB)
-    │   │           ├── chat-messages.component.ts  # Bubbles and Markdown rendering
-    │   │           └── chat-input.component.ts     # Input + on-the-fly model selector
-    │   │
-    │   ├── app.component.ts       
-    │   ├── app.config.ts         # provideRouter, provideHttpClient(withFetch())
-    │   └── app.routes.ts         # Routes: /onboarding y /chat
-    │
-    ├── index.html
-    ├── main.ts
-    └── styles.css
+Frontend
+```bash
+npm install
+ng serve
 ```
 
 
-Application Summary and Objective
+## Application Summary and Objective
 
 • Summary: A conversational AI-powered web chat application (using Ollama/local LLMs), built using a Hexagonal Architecture (Ports & Adapters) with an end-to-end reactive, event-driven approach.
 • Technical Objective (POC): To demonstrate how to decouple heavy LLM processing using Apache Kafka, maintain non-blocking communication via Spring WebFlux and Reactive MongoDB, and consume responses in real-time (token streaming) through a modern Angular interface utilizing Signals and Server-Sent Events (SSE).
@@ -105,3 +54,157 @@ Technical Clarification:
 
 The implementation must be reactive, returning a `Mono<User>`.
 In Spring WebFlux, when using a reactive MongoDB driver (`ReactiveMongoRepository`), we must not call `.block()` to force synchronous execution (doing so would block Netty’s Event Loop threads and trigger runtime exceptions). The entire flow—from MongoDB through the Use Case to the Controller—will be handled within a `Mono<T>` rather than on a synchronous thread.
+
+
+## Architecture
+
+Backend:
+
+/kafka-from-scratch/backend/com/felipebarrera/kafkafromscratch
+├── KafkaFromScratchApplication.java
+├── chat
+│   ├── application
+│   │   ├── dto
+│   │   ├── mapper
+│   │   ├── port
+│   │   │   ├── in
+│   │   │   │   ├── ProcessPromptUseCase.java
+│   │   │   │   └── SendPromptUseCase.java
+│   │   │   └── out
+│   │   │       ├── ChatEventPublisherPort.java
+│   │   │       ├── ChatHistoryPort.java
+│   │   │       ├── LlmModelCatalogPort.java
+│   │   │       └── LlmStreamingPort.java
+│   │   └── service
+│   │       └── ProcessPromptService.java
+│   ├── domain
+│   │   └── model
+│   │       ├── AiModel.java
+│   │       ├── GeneratedToken.java
+│   │       └── PromptRequest.java
+│   └── infrastructure
+│       └── adapter
+│           ├── in
+│           │   ├── event
+│           │   │   └── KafkaPromptConsumer.java
+│           │   └── web
+│           │       ├── ChatRestController.java
+│           │       └── ModelRestController.java
+│           └── out
+│               └── ai
+│                   ├── OllamaModelCatalogAdapter.java
+│                   └── OllamaStreamingApapter.java
+├── common
+│   ├── application
+│   ├── domain
+│   └── infrastructure
+│       ├── adapter
+│       │   ├── dto
+│       │   │   ├── ApiResponse.java
+│       │   │   ├── Metadata.java
+│       │   │   └── Pagination.java
+│       │   └── web
+│       │       ├── CorsFilterConfig.java
+│       │       └── GlobalExceptionHandler.java
+│       ├── config
+│       │   ├── ApplicationConfig.java
+│       │   ├── KafkaConsumerConfig.java
+│       │   ├── KafkaProperties.java
+│       │   └── kafkaProducerConfig.java
+│       └── event
+│           ├── consumer
+│           └── producer
+│               └── KafkaProducer.java
+└── user
+    ├── application
+    │   ├── port
+    │   │   ├── in
+    │   │   │   ├── GetUserByEmailUseCase.java
+    │   │   │   └── UserResult.java
+    │   │   └── out
+    │   │       └── UserRepositoryPort.java
+    │   └── service
+    │       └── GetUSerByEmailService.java
+    ├── domain
+    │   └── model
+    │       └── User.java
+    └── infrastructure
+        ├── adapter
+        │   ├── in
+        │   │   ├── kafka
+        │   │   └── web
+        │   │       ├── UserController.java
+        │   │       ├── dto
+        │   │       │   ├── UserRequest.java
+        │   │       │   └── UserResponse.java
+        │   │       └── mapper
+        │   │           └── UserMapper.java
+        │   └── out
+        │       ├── kafka
+        │       │   ├── dto
+        │       │   └── mapper
+        │       └── persistence
+        │           ├── document
+        │           │   └── UserDocument.java
+        │           ├── mongo
+        │           │   └── UserMongoAdapter.java
+        │           └── repository
+        │               └── UserRepository.java
+        ├── config
+        │   └── UserBeanConfig.java
+        └── event
+            └── UserKafkaEventConsumer.java
+
+
+Frontend:
+
+/kafka-from-scratch/frontend
+├── src
+│   ├── app
+│   │   ├── app.config.ts
+│   │   ├── app.css
+│   │   ├── app.html
+│   │   ├── app.routes.ts
+│   │   ├── app.spec.ts
+│   │   ├── app.ts
+│   │   ├── core
+│   │   │   ├── guards
+│   │   │   │   ├── session-guard.spec.ts
+│   │   │   │   └── session-guard.ts
+│   │   │   ├── models
+│   │   │   │   ├── ai-model.model.ts
+│   │   │   │   ├── api-response.model.ts
+│   │   │   │   ├── chat.model.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   └── user.model.ts
+│   │   │   └── services
+│   │   │       ├── ai-api.spec.ts
+│   │   │       ├── ai-api.ts
+│   │   │       ├── session.store.spec.ts
+│   │   │       ├── session.store.ts
+│   │   │       └── sse.service.ts
+│   │   └── features
+│   │       ├── chat
+│   │       │   ├── chat-workspace
+│   │       │   │   ├── chat-workspace.css
+│   │       │   │   ├── chat-workspace.html
+│   │       │   │   ├── chat-workspace.spec.ts
+│   │       │   │   └── chat-workspace.ts
+│   │       │   ├── chat.component.css
+│   │       │   ├── chat.component.html
+│   │       │   └── chat.component.ts
+│   │       └── onboarding
+│   │           ├── onboarding.component.css
+│   │           ├── onboarding.component.html
+│   │           ├── onboarding.component.ts
+│   │           ├── onboarding.css
+│   │           ├── onboarding.html
+│   │           ├── onboarding.spec.ts
+│   │           └── onboarding.ts
+│   ├── index.html
+│   ├── main.ts
+│   └── styles.css
+├── tsconfig.app.json
+├── tsconfig.json
+└── tsconfig.spec.json
+

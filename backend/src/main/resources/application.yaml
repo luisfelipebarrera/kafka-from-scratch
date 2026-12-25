@@ -13,10 +13,13 @@ spring:
         options:
           model: gemma4:e4b
           temperature: 0.7
+  mongodb:
+    uri: "mongodb://${MONGO_USER:mongo_admin}:${MONGO_PASSWORD:MySecurePassword123!}@localhost:27017/${MONGO_DB:kafka_from_scratch}?authSource=admin"
 
 app:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    group-id: kafka-from-scratch-group
     topics:
       user: users-created, users-validated
     event-types:

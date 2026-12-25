@@ -1,0 +1,27 @@
+<div class="chat-layout">
+    <aside class="sidebar">
+        <button (click)="createNewChat()">+ New chat</button>
+        @for (session of chatHistory(); track session.id) {
+        <div (click)="selectChat(session)" [class.active]="session.id === activeChatId()">
+            {{ session.title }}
+        </div>
+        }
+    </aside>
+
+    <main class="chat-window">
+        <div class="messages">
+            @for (msg of messages(); track $index) {
+            <div [class]="'message ' + msg.role">
+                <strong>{{ msg.role === 'user' ? user()?.name : 'AI' }}</strong>
+                <p>{{ msg.content }}</p>
+            </div>
+            }
+        </div>
+
+        <div class="input-area">
+            <input [(ngModel)]="promptText" (keyup.enter)="sendPrompt()" [disabled]="isGenerating()" />
+            <button (click)="sendPrompt()" [disabled]="isGenerating()">Send</button>
+        </div>
+
+    </main>
+</div>

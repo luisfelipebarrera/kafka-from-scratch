@@ -1,4 +1,4 @@
-package com.felipebarrera.kafkafromscratch.common.infrastructure.config;
+package com.felipebarrera.kafkafromscratch.common.infrastructure.adapter.kafka;
 
 import java.util.Map;
 

@@ -12,8 +12,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.support.WebExchangeBindException;
 import org.springframework.web.server.ServerWebExchange;
+
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -21,13 +24,16 @@ public class GlobalExceptionHandler {
         public Mono<ResponseEntity<ProblemDetail>> handleValidationErrors(
                         WebExchangeBindException ex, ServerWebExchange exchange) {
 
+                log.error("Request contains invalid fields {}: {}", exchange.getRequest().getPath(),
+                                ex.getMessage(), ex);
+
                 Map<String, String> errors = new HashMap<>();
                 ex.getBindingResult()
                                 .getFieldErrors()
                                 .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
 
                 ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                                HttpStatus.BAD_REQUEST, "La solicitud contiene campos inválidos");
+                                HttpStatus.BAD_REQUEST, "The request contains invalid fields");
                 problemDetail.setTitle("Error de validación");
                 problemDetail.setInstance(URI.create(exchange.getRequest().getPath().value()));
                 problemDetail.setProperty("timestamp", Instant.now());
@@ -52,8 +58,11 @@ public class GlobalExceptionHandler {
         public Mono<ResponseEntity<ProblemDetail>> handleGenericException(
                         Exception ex, ServerWebExchange exchange) {
 
+                log.error("Unexpected error processing the request {}: {}", exchange.getRequest().getPath(),
+                                ex.getMessage(), ex);
+
                 ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                                HttpStatus.INTERNAL_SERVER_ERROR, "Ocurrió un error interno inesperado");
+                                HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred");
                 problemDetail.setTitle("Error interno del servidor");
                 problemDetail.setInstance(URI.create(exchange.getRequest().getPath().value()));
                 problemDetail.setProperty("timestamp", Instant.now());

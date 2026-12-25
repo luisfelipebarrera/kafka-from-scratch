@@ -1,0 +1,21 @@
+<div class="onboarding-card">
+    <h2>Quick access</h2>
+
+    <input type="email" [(ngModel)]="email" [disabled]="isNewUser()" placeholder="your@email.com" />
+
+    @if (!isNewUser()) {
+    <button (click)="checkEmail()" [disabled]="loading()">Continue</button>
+    }
+
+    @if (isNewUser()) {
+    <div class="register-fields">
+        <input type="text" [(ngModel)]="name" placeholder="Your name" />
+        <select [(ngModel)]="selectedAiModel">
+            @for (model of availableAiModels(); track model.name) {
+            <option [value]="model.name">{{ model.name }}</option>
+            }
+        </select>
+        <button (click)="registerUser()" [disabled]="loading()">Start chatting</button>
+    </div>
+    }
+</div>

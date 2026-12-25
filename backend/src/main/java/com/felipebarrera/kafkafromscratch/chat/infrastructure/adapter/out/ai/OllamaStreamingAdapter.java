@@ -13,7 +13,7 @@ import reactor.core.publisher.Flux;
 
 @Component
 @RequiredArgsConstructor
-public class OllamaStreamingApapter implements LlmStreamingPort {
+public class OllamaStreamingAdapter implements LlmStreamingPort {
 
     private final OllamaChatModel ollamaChatModel;
 
