@@ -26,3 +26,5 @@ app:
       - USER_CREATED
       - USER_VALIDATED
     schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+  llm:
+    provider: ollama

@@ -12,7 +12,7 @@
         <div class="messages">
             @for (msg of messages(); track $index) {
             <div [class]="'message ' + msg.role">
-                <strong>{{ msg.role === 'user' ? user()?.name : 'AI' }}</strong>
+                <strong>{{ msg.role === 'user' ? user()?.firstName : 'AI' }}</strong>
                 <p>{{ msg.content }}</p>
             </div>
             }

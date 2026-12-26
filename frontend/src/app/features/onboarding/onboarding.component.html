@@ -1,21 +1,59 @@
 <div class="onboarding-card">
-    <h2>Quick access</h2>
+    <div class="card-header">
+        <div class="brand-badge">
+            <span class="pulse-dot"></span>
+            <span>Kafka From Scratch</span>
+        </div>
+        <h2>{{ isNewUser() ? 'Complete your profile' : 'Quick access' }}</h2>
+        <p class="subtitle">
+            {{ isNewUser() ? 'No account found. Tell us your name and preferred AI model.'
+            : 'Enter your email to continue or create a new session.' }}
+        </p>
+    </div>
 
-    <input type="email" [(ngModel)]="email" [disabled]="isNewUser()" placeholder="your@email.com" />
+    <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" [(ngModel)]="email" [disabled]="isNewUser() || loading()"
+            placeholder="your@email.com" />
+    </div>
 
     @if (!isNewUser()) {
-    <button (click)="checkEmail()" [disabled]="loading()">Continue</button>
+    <button class="btn-primary" (click)="checkEmail()" [disabled]="loading() || !email.trim()">{{ loading() ?
+        'Checking...' : 'Continue' }}</button>
     }
 
     @if (isNewUser()) {
     <div class="register-fields">
-        <input type="text" [(ngModel)]="name" placeholder="Your name" />
-        <select [(ngModel)]="selectedAiModel">
-            @for (model of availableAiModels(); track model.name) {
-            <option [value]="model.name">{{ model.name }}</option>
-            }
-        </select>
-        <button (click)="registerUser()" [disabled]="loading()">Start chatting</button>
+        <div class="new-user-notice">
+            Registering new account for <strong>{{ email }}</strong>
+        </div>
+
+        <div class="form-group">
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" [(ngModel)]="firstName" [disabled]="loading()"
+                placeholder="Your first name" />
+        </div>
+
+        <div class="form-group">
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" [(ngModel)]="lastName" [disabled]="loading()"
+                placeholder="Your last name" />
+        </div>
+
+        <div class="form-group">
+            <label for="aiModel">Default AI Model (Ollama)</label>
+            <select id="aiModel" [(ngModel)]="selectedAiModel" [disabled]="loading()">
+                @for (model of availableAiModels(); track model) {
+                <option [value]="model">{{ model }}</option>
+                }
+            </select>
+        </div>
+
+        <button class="btn-primary" (click)="registerUser()"
+            [disabled]="loading() || !firstName.trim() || !lastName.trim()">{{ loading() ? 'Creating account...' :
+            'Start chatting' }}</button>
+
+        <button type="button" class="btn-link" (click)="resetEmail()">← Use another email</button>
     </div>
     }
 </div>

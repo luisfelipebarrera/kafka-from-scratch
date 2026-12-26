@@ -3,8 +3,7 @@ import { Component, inject, signal } from "@angular/core";
 import { HttpClient, HttpErrorResponse, HttpParams } from "@angular/common/http";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
-import { User, AiModel } from '../../core/models';
-import { Onboarding } from "./onboarding";
+import { AiModel, User, UserPayload } from '../../core/models';
 import { ApiResponse } from "../../core/models/api-response.model";
 
 @Component({
@@ -20,20 +19,21 @@ export class OnboardingComponent {
     private readonly API_URL = 'http://localhost:8080/api/v1';
 
     email = '';
-    name = '';
+    firstName = '';
     lastName = '';
-    selectedAiModel = 'llama3';
+    selectedAiModel = signal<string>('');
 
     isNewUser = signal(false);
     loading = signal(false);
-    availableAiModels = signal<AiModel[]>([]);
+    availableAiModels = signal<string[]>([]);
 
     private loadModels() {
-        this.http.get<AiModel[]>(`${this.API_URL}/models`).subscribe({
+        this.http.get<ApiResponse<string[]>>(`${this.API_URL}/models`).subscribe({
 
-            next: (models) => {
+            next: (res) => {
+                const models = res.data ?? [];
                 this.availableAiModels.set(models);
-                if (models.length > 0) this.selectedAiModel = models[0].name;
+                if (models.length > 0) this.selectedAiModel.set(models[0]);
             },
             error: (err) => console.error('Error loading Ollama models:', err)
         });
@@ -47,10 +47,10 @@ export class OnboardingComponent {
         const params = new HttpParams().set('email', this.email.trim());
 
         this.http.get<ApiResponse<User>>(`${this.API_URL}/users/by-email`, { params }).subscribe({
-            next: (response) => {
+            next: (res) => {
                 this.loading.set(false);
-                if (response.data) {
-                    this.saveSessionAndNavigate(response.data);
+                if (res.data) {
+                    this.saveSessionAndNavigate(res.data);
                 }
             },
             error: (err: HttpErrorResponse) => {
@@ -63,22 +63,32 @@ export class OnboardingComponent {
         });
     }
 
-    registerUser() {
+    registerUser(): void {
         this.loading.set(true);
-        const payload: User = {
+        const payload: UserPayload = {
+            firstName: this.firstName.trim(),
+            lastName: this.lastName.trim(),
             email: this.email.trim(),
-            name: this.name,
-            lastName: this.lastName,
-            defaultAiModel: this.selectedAiModel
+            defaultAiModel: this.selectedAiModel()
         }
 
-        this.http.post<User>(`${this.API_URL}/users`, payload).subscribe({
-            next: (user) => this.saveSessionAndNavigate(user),
+        this.http.post<ApiResponse<UserPayload>>(`${this.API_URL}/users`, payload).subscribe({
+            next: (res) => {
+                this.loading.set(false);
+                const user = 'data' in res ? res.data : res;
+                this.saveSessionAndNavigate(user)
+            },
             error: () => this.loading.set(false)
         });
     }
 
-    private saveSessionAndNavigate(user: User) {
+    resetEmail(): void {
+        this.isNewUser.set(false);
+        this.firstName = '';
+        this.lastName = '';
+    }
+
+    private saveSessionAndNavigate(user: UserPayload) {
         localStorage.setItem('chat_user', JSON.stringify(user));
         this.router.navigate(['/chat']);
     }

@@ -15,7 +15,6 @@ import com.felipebarrera.kafkafromscratch.user.infrastructure.adapter.out.persis
 
 @Configuration
 @EnableReactiveMongoRepositories(basePackageClasses = UserRepository.class)
-
 public class UserBeanConfig {
 
     @Bean

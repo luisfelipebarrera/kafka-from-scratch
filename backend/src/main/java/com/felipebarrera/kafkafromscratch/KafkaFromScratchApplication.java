@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.Import;
 
+import com.felipebarrera.kafkafromscratch.chat.infrastructure.config.ChatBeanConfig;
 import com.felipebarrera.kafkafromscratch.common.infrastructure.config.CommonConfig;
 import com.felipebarrera.kafkafromscratch.user.infrastructure.config.UserBeanConfig;
 
@@ -14,6 +15,7 @@ import com.felipebarrera.kafkafromscratch.user.infrastructure.config.UserBeanCon
 @ConfigurationPropertiesScan
 @Import({
 		CommonConfig.class,
+		ChatBeanConfig.class,
 		UserBeanConfig.class
 })
 public class KafkaFromScratchApplication {

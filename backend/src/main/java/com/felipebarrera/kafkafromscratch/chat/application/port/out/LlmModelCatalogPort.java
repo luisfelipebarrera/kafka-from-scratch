@@ -4,7 +4,9 @@ import java.util.List;
 
 import com.felipebarrera.kafkafromscratch.chat.domain.model.AiModel;
 
+import reactor.core.publisher.Mono;
+
 public interface LlmModelCatalogPort {
 
-    List<AiModel> getAvailableModels();
+    Mono<List<AiModel>> getAvailableModels();
 }
